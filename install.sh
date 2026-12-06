@@ -15,30 +15,32 @@ if [ "$(id -u)" -ne 0 ] && command -v sudo &> /dev/null; then
     SUDO="sudo"
 fi
 
-TARGET_DIR="$HOME/.sh4lu-z/CIPHER MD"
-mkdir -p "$TARGET_DIR"
-cd "$TARGET_DIR" || exit
+# Check if already inside Cipher-MD folder, otherwise create it in current directory
+CURR_DIR_NAME="$(basename "$(pwd)")"
+if [ "$CURR_DIR_NAME" != "Cipher-MD" ]; then
+    mkdir -p "Cipher-MD"
+    cd "Cipher-MD" || exit
+fi
 
+echo "Installing Cipher-MD into: $(pwd)"
 echo "Downloading Cipher-MD..."
 curl -L -o Cipher-MD.zip https://github.com/sh4lu-z/Cipher-MD/archive/refs/heads/main.zip
 
-if [ -f "Cipher-MD-main/.env" ]; then
+if [ -f ".env" ]; then
     echo "[INFO] Backing up existing .env file..."
-    cp "Cipher-MD-main/.env" ".env.backup"
+    cp ".env" ".env.backup"
 fi
 
 CLEAN_INSTALL="Y"
-if [ -d "Cipher-MD-main/node_modules" ]; then
+if [ -d "node_modules" ]; then
     echo ""
     echo "[INFO] Existing node_modules found."
     read -p "Do you want to do a clean install and re-download all modules? (Y/N): " CLEAN_INSTALL
 fi
 
 if [[ "$CLEAN_INSTALL" == "Y" || "$CLEAN_INSTALL" == "y" ]]; then
-    if [ -d "Cipher-MD-main" ]; then
-        echo "Removing old files for a clean install..."
-        rm -rf "Cipher-MD-main"
-    fi
+    echo "Removing old files for a clean install..."
+    find . -maxdepth 1 ! -name '.' ! -name '..' ! -name 'Cipher-MD.zip' ! -name '.env.backup' ! -name 'install.sh' -exec rm -rf {} + 2>/dev/null || true
 else
     echo "Keeping existing node_modules. Only missing/updated modules will be downloaded."
 fi
@@ -57,12 +59,16 @@ unzip -o -q Cipher-MD.zip || {
     exit 1
 }
 rm Cipher-MD.zip
-cd Cipher-MD-main || exit
 
-if [ -f "../.env.backup" ]; then
+if [ -d "Cipher-MD-main" ]; then
+    cp -r Cipher-MD-main/. . 2>/dev/null || cp -r Cipher-MD-main/* .
+    rm -rf "Cipher-MD-main"
+fi
+
+if [ -f ".env.backup" ]; then
     echo "[INFO] Restoring backed up .env file..."
-    cp "../.env.backup" ".env"
-    rm "../.env.backup"
+    cp ".env.backup" ".env"
+    rm ".env.backup"
 fi
 
 CREATE_ENV="Y"
@@ -96,18 +102,20 @@ if [ "$CREATE_ENV" == "Y" ]; then
     
     echo ""
     echo "--- Optional Variables ---"
-    read -p "Owner's phone number (Optional): " OWNER_NUMBER
-    read -p "Bot Name: " BOT_NAME
-    read -p "Footer Text: " FOOTER
+    read -p "Bot Name (default: Cipher MD): " BOT_NAME
+    read -p "Footer Text (Optional): " FOOTER
     read -p "Menu Image URL: " MENU_IMAGE
-    read -p "Groq API Key (comma separated): " GROQ_API_KEY
-    read -p "Gemini API Key: " GEMINI_API_KEY
+    read -p "Server Port (default: 8000): " PORT
+    read -p "Gemini API Key (Primary AI): " GEMINI_API_KEY
+    read -p "Groq API Key (Optional): " GROQ_API_KEY
+    read -p "OpenAI API Key (Optional): " OPENAI_API_KEY
     read -p "Firecrawl API Key: " FIRECRAWL_API_KEY
     read -p "HuggingFace Token: " HF_TOKEN
     read -p "NASA API Key: " NASA_API_KEY
     read -p "Rapid API Key: " RAPID_API_KEY
     read -p "Syntiox API Key: " SYNTIOX_API_KEY
     read -p "VirusTotal API Key: " VT_API_KEY
+    read -p "ImgBB API Key: " IMGBB_API_KEY
     read -p "AI Chat Platform (default: google): " AI_CHAT_PLATFORM
     read -p "AI Chat Model (default: gemini-3.1-flash-lite): " AI_CHAT_MODEL
     read -p "AI Agent Platform (default: google): " AI_AGENT_PLATFORM
@@ -143,18 +151,20 @@ PAIRING_NUMBER="$PAIRING_NUMBER"
 MONGO_URL="$MONGO_URL"
 EOF
 
-    [ -n "$OWNER_NUMBER" ] && echo "OWNER_NUMBER=\"$OWNER_NUMBER\"" >> .env
+    [ -n "$PORT" ] && echo "PORT=$PORT" >> .env
     [ -n "$BOT_NAME" ] && echo "BOT_NAME=\"$BOT_NAME\"" >> .env
     [ -n "$FOOTER" ] && echo "FOOTER=\"$FOOTER\"" >> .env
     [ -n "$MENU_IMAGE" ] && echo "MENU_IMAGE=\"$MENU_IMAGE\"" >> .env
-    [ -n "$GROQ_API_KEY" ] && echo "GROQ_API_KEY=\"$GROQ_API_KEY\"" >> .env
     [ -n "$GEMINI_API_KEY" ] && echo "GEMINI_API_KEY=\"$GEMINI_API_KEY\"" >> .env
+    [ -n "$GROQ_API_KEY" ] && echo "GROQ_API_KEY=\"$GROQ_API_KEY\"" >> .env
+    [ -n "$OPENAI_API_KEY" ] && echo "OPENAI_API_KEY=\"$OPENAI_API_KEY\"" >> .env
     [ -n "$FIRECRAWL_API_KEY" ] && echo "FIRECRAWL_API_KEY=\"$FIRECRAWL_API_KEY\"" >> .env
     [ -n "$HF_TOKEN" ] && echo "HF_TOKEN=\"$HF_TOKEN\"" >> .env
     [ -n "$NASA_API_KEY" ] && echo "NASA_API_KEY=\"$NASA_API_KEY\"" >> .env
     [ -n "$RAPID_API_KEY" ] && echo "RAPID_API_KEY=\"$RAPID_API_KEY\"" >> .env
     [ -n "$SYNTIOX_API_KEY" ] && echo "SYNTIOX_API_KEY=\"$SYNTIOX_API_KEY\"" >> .env
     [ -n "$VT_API_KEY" ] && echo "VT_API_KEY=\"$VT_API_KEY\"" >> .env
+    [ -n "$IMGBB_API_KEY" ] && echo "IMGBB_API_KEY=\"$IMGBB_API_KEY\"" >> .env
     [ -n "$AI_CHAT_PLATFORM" ] && echo "AI_CHAT_PLATFORM=\"$AI_CHAT_PLATFORM\"" >> .env
     [ -n "$AI_CHAT_MODEL" ] && echo "AI_CHAT_MODEL=\"$AI_CHAT_MODEL\"" >> .env
     [ -n "$AI_AGENT_PLATFORM" ] && echo "AI_AGENT_PLATFORM=\"$AI_AGENT_PLATFORM\"" >> .env
@@ -162,9 +172,6 @@ EOF
     [ -n "$GOOGLE_CREDENTIALS" ] && echo "GOOGLE_CREDENTIALS='$GOOGLE_CREDENTIALS'" >> .env
     [ -n "$GOOGLE_TOKEN" ] && echo "GOOGLE_TOKEN='$GOOGLE_TOKEN'" >> .env
 fi
-
-DESKTOP_PATH="$HOME/Desktop/Cipher MD"
-mkdir -p "$DESKTOP_PATH"
 
 echo "Checking for Git and FFmpeg..."
 PACKAGES_TO_INSTALL=""
@@ -203,7 +210,7 @@ if command -v node &> /dev/null; then
         exit 1
     }
 
-    echo "Setting up global commands and Desktop shortcuts..."
+    echo "Setting up global commands..."
     
     BIN_PATH="$HOME/.local/bin"
     mkdir -p "$BIN_PATH"
@@ -225,22 +232,6 @@ if command -v node &> /dev/null; then
     echo "#!/bin/bash" > "$BIN_PATH/cipher-env"
     echo "nano \"$(pwd)/.env\"" >> "$BIN_PATH/cipher-env"
     chmod +x "$BIN_PATH/cipher-env"
-    
-    BOTRUN_PATH="$DESKTOP_PATH/cipher-md.sh"
-    echo "#!/bin/bash" > "$BOTRUN_PATH"
-    echo "cipher-md" >> "$BOTRUN_PATH"
-    chmod +x "$BOTRUN_PATH"
-
-    EDIT_ENV_PATH="$DESKTOP_PATH/cipher-env.sh"
-    echo "#!/bin/bash" > "$EDIT_ENV_PATH"
-    echo "cipher-env" >> "$EDIT_ENV_PATH"
-    chmod +x "$EDIT_ENV_PATH"
-
-    # AI Agent Integration
-    if [ -d "skills" ]; then
-        cp -r skills "$DESKTOP_PATH/" 2>/dev/null || true
-    fi
-    cp *.md "$DESKTOP_PATH/" 2>/dev/null || true
 
     echo "Setup complete! Starting the bot..."
     node start.js
@@ -258,7 +249,7 @@ if command -v docker &> /dev/null; then
     docker rm -f cipher-md &> /dev/null
     docker run -d --name cipher-md --env-file .env cipher-md
 
-    echo "Setting up global commands and Desktop shortcuts..."
+    echo "Setting up global commands..."
     
     BIN_PATH="$HOME/.local/bin"
     mkdir -p "$BIN_PATH"
@@ -279,28 +270,6 @@ if command -v docker &> /dev/null; then
     echo "#!/bin/bash" > "$BIN_PATH/cipher-restart"
     echo "docker restart cipher-md" >> "$BIN_PATH/cipher-restart"
     chmod +x "$BIN_PATH/cipher-restart"
-    
-    BOTRUN_PATH="$DESKTOP_PATH/cipher-md.sh"
-    echo "#!/bin/bash" > "$BOTRUN_PATH"
-    echo "cipher-md" >> "$BOTRUN_PATH"
-    chmod +x "$BOTRUN_PATH"
-
-    EDIT_ENV_PATH="$DESKTOP_PATH/cipher-env.sh"
-    echo "#!/bin/bash" > "$EDIT_ENV_PATH"
-    echo "cipher-env" >> "$EDIT_ENV_PATH"
-    chmod +x "$EDIT_ENV_PATH"
-
-    BOTSTOP_PATH="$DESKTOP_PATH/cipher-stop.sh"
-    echo "#!/bin/bash" > "$BOTSTOP_PATH"
-    echo "cipher-stop" >> "$BOTSTOP_PATH"
-    chmod +x "$BOTSTOP_PATH"
-
-    BOTRESTART_PATH="$DESKTOP_PATH/cipher-restart.sh"
-    echo "#!/bin/bash" > "$BOTRESTART_PATH"
-    echo "cipher-restart" >> "$BOTRESTART_PATH"
-    chmod +x "$BOTRESTART_PATH"
-
-
 
     echo "Setup complete! Bot is running in Docker background."
     exit 0

@@ -8,11 +8,6 @@
 
   [![Typing SVG](https://readme-typing-svg.demolab.com?font=Fira+Code&pause=1000&random=false&width=435&center=true&lines=sh4lu-z;Developer+%2F+Designer;CIPHER-MD)](https://md.s4z.top/)
 
-  [![Author](https://img.shields.io/badge/Author-sh4lu--z-cyan?style=for-the-badge&logo=github)](https://github.com/sh4lu-z/Cipher-MD)
-  [![Website](https://img.shields.io/badge/Website-Live-success?style=for-the-badge&logo=vercel)](https://md.s4z.top/)
-  [![Docker](https://img.shields.io/badge/Docker-Ready-blue?style=for-the-badge&logo=docker)](https://www.docker.com/)
-  [![License](https://img.shields.io/badge/License-Proprietary-red?style=for-the-badge&logo=law)](https://github.com/sh4lu-z/Cipher-MD/blob/main/LICENSE.md)
-
   *A cutting-edge WhatsApp automation system engineered for high-performance multitasking and robust security.*
 </div>
 
@@ -25,7 +20,7 @@
 - 🛡️ **100% Privacy (Self-Hosted):** Run CIPHER-MD on your own server. You own your data.
 - 🤖 **Autonomous AI Agents:** AI that can browse the web, parse documents, and manage your Gmail automatically.
 - 🎛️ **Customizable AI Platforms:** Switch between **Google (Gemini)**, **Groq**, and **OpenAI** seamlessly.
-- ⌨️ **100+ Core Commands:** Massive library from utilities to fun mini-games.
+- ⌨️ **200+ Core Commands:** Massive library from utilities to fun mini-games.
 - 🎙️ **Speech-to-Text:** Instant voice note transcription powered by AssemblyAI.
 - 🖼️ **Media Core:** Sticker creation, image manipulation, and AI image generation.
 - 🔒 **Secure Kernel:** Built-in DRM and integrity checks.
@@ -70,7 +65,3 @@ By using CIPHER-MD, you agree to the **[Terms of Service](https://md.s4z.top/ter
 
 > **🛑 SYSTEM INTEGRITY PROTOCOL & DRM**
 > **Modification of this core engine is strictly prohibited.** This software is protected by built-in DRM mechanisms. Tampering with the source code or `LICENSE` file will cause the bot to self-lock and immediately stop working. The author (`sh4lu-z`) is not responsible for WhatsApp bans or data loss.
-
-<div align="center">
-  <i>© 2026 sh4lu-z. All Rights Reserved.</i>
-</div>

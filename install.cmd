@@ -17,33 +17,38 @@ exit /b 1
 setlocal ENABLEDELAYEDEXPANSION
 title Cipher-MD Installer
 
+:: Check if already inside a Cipher-MD folder, otherwise create it in current directory
+for %%I in ("%CD%") do set "CURR_DIR_NAME=%%~nxI"
+if /i "!CURR_DIR_NAME!"=="Cipher-MD" (
+    set "TARGET_DIR=%CD%"
+) else (
+    set "TARGET_DIR=%CD%\Cipher-MD"
+    if not exist "!TARGET_DIR!" mkdir "!TARGET_DIR!"
+    cd /d "!TARGET_DIR!"
+)
 
-set TARGET_DIR=%APPDATA%\.sh4lu-z\CIPHER MD
-if not exist "%TARGET_DIR%" mkdir "%TARGET_DIR%"
-attrib +h "%APPDATA%\.sh4lu-z"
-cd /d "%TARGET_DIR%"
-
+echo Installing Cipher-MD into: !TARGET_DIR!
 echo Downloading Cipher-MD...
 curl -L -o Cipher-MD.zip https://github.com/sh4lu-z/Cipher-MD/archive/refs/heads/main.zip
 
-:: 6. Smart Install - Preserve .env and optionally node_modules
-if exist "Cipher-MD-main\.env" (
+:: Smart Install - Preserve .env and optionally node_modules
+if exist ".env" (
     echo [INFO] Backing up existing .env file...
-    copy /Y "Cipher-MD-main\.env" ".env.backup" >nul
+    copy /Y ".env" ".env.backup" >nul
 )
 
 set "CLEAN_INSTALL=Y"
-if exist "Cipher-MD-main\node_modules" (
+if exist "node_modules" (
     echo.
     echo [INFO] Existing node_modules found.
     set /p CLEAN_INSTALL="Do you want to do a clean install and re-download all modules? (Y/N): "
 )
 
 if /i "!CLEAN_INSTALL!"=="Y" (
-    if exist "Cipher-MD-main" (
-        echo Removing old files for a clean install...
-        rmdir /s /q "Cipher-MD-main"
-    )
+    echo Removing old files for a clean install...
+    for /f "delims=" %%F in ('dir /b /a-d 2^>nul ^| findstr /v /i "install.cmd Cipher-MD.zip .env.backup"') do del /f /q "%%F" >nul 2>&1
+    for /f "delims=" %%D in ('dir /b /ad 2^>nul ^| findstr /v /i "Cipher-MD-main node_modules"') do rmdir /s /q "%%D" >nul 2>&1
+    if exist "node_modules" rmdir /s /q "node_modules" >nul 2>&1
 ) else (
     echo Keeping existing node_modules. Only missing/updated modules will be downloaded.
 )
@@ -51,15 +56,19 @@ if /i "!CLEAN_INSTALL!"=="Y" (
 echo Extracting files...
 tar -xf Cipher-MD.zip
 del Cipher-MD.zip
-cd Cipher-MD-main
 
-if exist "..\.env.backup" (
-    echo [INFO] Restoring backed up .env file...
-    copy /Y "..\.env.backup" ".env" >nul
-    del "..\.env.backup"
+if exist "Cipher-MD-main" (
+    xcopy /E /Y /Q "Cipher-MD-main\*" "." >nul
+    rmdir /s /q "Cipher-MD-main"
 )
 
-:: 3. Handle .env Overwrite
+if exist ".env.backup" (
+    echo [INFO] Restoring backed up .env file...
+    copy /Y ".env.backup" ".env" >nul
+    del ".env.backup"
+)
+
+:: Handle .env Overwrite
 set "CREATE_ENV=Y"
 if exist ".env" (
     echo.
@@ -90,18 +99,20 @@ if "!CREATE_ENV!"=="Y" (
     
     echo.
     echo --- Optional Variables ---
-    set /p OWNER_NUMBER="Owner's phone number (Optional): "
-    set /p BOT_NAME="Bot Name: "
-    set /p FOOTER="Footer Text: "
+    set /p BOT_NAME="Bot Name (default: Cipher MD): "
+    set /p FOOTER="Footer Text (Optional): "
     set /p MENU_IMAGE="Menu Image URL: "
-    set /p GROQ_API_KEY="Groq API Key (comma separated): "
-    set /p GEMINI_API_KEY="Gemini API Key: "
+    set /p PORT="Server Port (default: 8000): "
+    set /p GEMINI_API_KEY="Gemini API Key (Primary AI): "
+    set /p GROQ_API_KEY="Groq API Key (Optional): "
+    set /p OPENAI_API_KEY="OpenAI API Key (Optional): "
     set /p FIRECRAWL_API_KEY="Firecrawl API Key: "
     set /p HF_TOKEN="HuggingFace Token: "
     set /p NASA_API_KEY="NASA API Key: "
     set /p RAPID_API_KEY="Rapid API Key: "
     set /p SYNTIOX_API_KEY="Syntiox API Key: "
     set /p VT_API_KEY="VirusTotal API Key: "
+    set /p IMGBB_API_KEY="ImgBB API Key: "
     set /p AI_CHAT_PLATFORM="AI Chat Platform (default: google): "
     set /p AI_CHAT_MODEL="AI Chat Model (default: gemini-3.1-flash-lite): "
     set /p AI_AGENT_PLATFORM="AI Agent Platform (default: google): "
@@ -124,18 +135,20 @@ if "!CREATE_ENV!"=="Y" (
     echo PAIRING_NUMBER="!PAIRING_NUMBER!">> .env
     echo MONGO_URL="!MONGO_URL!">> .env
     
-    if defined OWNER_NUMBER echo OWNER_NUMBER="!OWNER_NUMBER!">> .env
+    if defined PORT echo PORT=!PORT!>> .env
     if defined BOT_NAME echo BOT_NAME="!BOT_NAME!">> .env
     if defined FOOTER echo FOOTER="!FOOTER!">> .env
     if defined MENU_IMAGE echo MENU_IMAGE="!MENU_IMAGE!">> .env
-    if defined GROQ_API_KEY echo GROQ_API_KEY="!GROQ_API_KEY!">> .env
     if defined GEMINI_API_KEY echo GEMINI_API_KEY="!GEMINI_API_KEY!">> .env
+    if defined GROQ_API_KEY echo GROQ_API_KEY="!GROQ_API_KEY!">> .env
+    if defined OPENAI_API_KEY echo OPENAI_API_KEY="!OPENAI_API_KEY!">> .env
     if defined FIRECRAWL_API_KEY echo FIRECRAWL_API_KEY="!FIRECRAWL_API_KEY!">> .env
     if defined HF_TOKEN echo HF_TOKEN="!HF_TOKEN!">> .env
     if defined NASA_API_KEY echo NASA_API_KEY="!NASA_API_KEY!">> .env
     if defined RAPID_API_KEY echo RAPID_API_KEY="!RAPID_API_KEY!">> .env
     if defined SYNTIOX_API_KEY echo SYNTIOX_API_KEY="!SYNTIOX_API_KEY!">> .env
     if defined VT_API_KEY echo VT_API_KEY="!VT_API_KEY!">> .env
+    if defined IMGBB_API_KEY echo IMGBB_API_KEY="!IMGBB_API_KEY!">> .env
     if defined AI_CHAT_PLATFORM echo AI_CHAT_PLATFORM="!AI_CHAT_PLATFORM!">> .env
     if defined AI_CHAT_MODEL echo AI_CHAT_MODEL="!AI_CHAT_MODEL!">> .env
     if defined AI_AGENT_PLATFORM echo AI_AGENT_PLATFORM="!AI_AGENT_PLATFORM!">> .env
@@ -144,7 +157,7 @@ if "!CREATE_ENV!"=="Y" (
     if defined GOOGLE_TOKEN echo GOOGLE_TOKEN='!GOOGLE_TOKEN!'>> .env
 )
 
-:: 2. Check and Install Git
+:: Check and Install Git
 echo Checking for Git...
 git --version >nul 2>&1
 if %errorlevel% neq 0 (
@@ -155,7 +168,7 @@ if %errorlevel% neq 0 (
     echo Git is installed.
 )
 
-:: 2. Check and Install FFmpeg
+:: Check and Install FFmpeg
 echo Checking for FFmpeg...
 ffmpeg -version >nul 2>&1
 if !errorlevel! neq 0 (
@@ -190,13 +203,14 @@ if %errorlevel% neq 0 (
     )
 )
 
+set "CURRENT_BOT_DIR=!CD!"
+
 node -v >nul 2>&1
 if %errorlevel% equ 0 (
     echo Node.js is available. Using Node.js...
     echo Installing dependencies...
     call npm install
     
-    :: 5. npm install error handling
     if !errorlevel! neq 0 (
         echo [ERROR] npm install failed. Please check your internet connection and try again.
         pause
@@ -205,18 +219,17 @@ if %errorlevel% equ 0 (
 
     echo Setting up global commands...
     
-    :: Global Commands
     set BIN_PATH=%APPDATA%\.sh4lu-z\bin
     if not exist "!BIN_PATH!" mkdir "!BIN_PATH!"
+    attrib +h "%APPDATA%\.sh4lu-z" >nul 2>&1
     
     echo @echo off > "!BIN_PATH!\cipher-md.bat"
-    echo cd /d "%CD%" >> "!BIN_PATH!\cipher-md.bat"
+    echo cd /d "!CURRENT_BOT_DIR!" >> "!BIN_PATH!\cipher-md.bat"
     echo node start.js >> "!BIN_PATH!\cipher-md.bat"
     
     echo @echo off > "!BIN_PATH!\cipher-env.bat"
-    echo notepad "%CD%\.env" >> "!BIN_PATH!\cipher-env.bat"
+    echo notepad "!CURRENT_BOT_DIR!\.env" >> "!BIN_PATH!\cipher-env.bat"
     
-    :: Add to PATH safely using PowerShell to prevent corruption (max 1024 chars bug in setx)
     powershell -NoProfile -ExecutionPolicy Bypass -Command "$p = [Environment]::GetEnvironmentVariable('Path', 'User'); if ($p -notmatch [regex]::Escape('%APPDATA%\.sh4lu-z\bin')) { $newPath = $p; if ($newPath -and -not $newPath.EndsWith(';')) { $newPath += ';' }; $newPath += '%APPDATA%\.sh4lu-z\bin'; [Environment]::SetEnvironmentVariable('Path', $newPath, 'User') }"
     set "PATH=!PATH!;%APPDATA%\.sh4lu-z\bin"
 
@@ -232,11 +245,7 @@ if %errorlevel% equ 0 (
     echo @echo off > "!EDIT_ENV_PATH!"
     echo cipher-env >> "!EDIT_ENV_PATH!"
 
-    :: AI Agent Integration
-    if exist "skills" (
-        xcopy /E /I /Y "skills" "!DESKTOP_PATH!\skills" >nul
-    )
-    copy /Y "*.md" "!DESKTOP_PATH!\" >nul
+    copy /Y "*.md" "!DESKTOP_PATH!\" >nul 2>&1
 
     echo Setup complete! Starting the bot...
     node start.js
@@ -257,26 +266,24 @@ if %errorlevel% equ 0 (
 
     echo Setting up global commands...
     
-    :: Global Commands
     set BIN_PATH=%APPDATA%\.sh4lu-z\bin
     if not exist "!BIN_PATH!" mkdir "!BIN_PATH!"
+    attrib +h "%APPDATA%\.sh4lu-z" >nul 2>&1
     
     echo @echo off > "!BIN_PATH!\cipher-md.bat"
     echo docker start cipher-md >> "!BIN_PATH!\cipher-md.bat"
     
     echo @echo off > "!BIN_PATH!\cipher-env.bat"
-    echo notepad "%CD%\.env" >> "!BIN_PATH!\cipher-env.bat"
+    echo notepad "!CURRENT_BOT_DIR!\.env" >> "!BIN_PATH!\cipher-env.bat"
     echo echo After saving, please restart the Docker container to apply changes. >> "!BIN_PATH!\cipher-env.bat"
     echo pause >> "!BIN_PATH!\cipher-env.bat"
     
-    :: 4. Add Docker Stop and Restart Commands
     echo @echo off > "!BIN_PATH!\cipher-stop.bat"
     echo docker stop cipher-md >> "!BIN_PATH!\cipher-stop.bat"
     
     echo @echo off > "!BIN_PATH!\cipher-restart.bat"
     echo docker restart cipher-md >> "!BIN_PATH!\cipher-restart.bat"
 
-    :: Add to PATH safely using PowerShell to prevent corruption (max 1024 chars bug in setx)
     powershell -NoProfile -ExecutionPolicy Bypass -Command "$p = [Environment]::GetEnvironmentVariable('Path', 'User'); if ($p -notmatch [regex]::Escape('%APPDATA%\.sh4lu-z\bin')) { $newPath = $p; if ($newPath -and -not $newPath.EndsWith(';')) { $newPath += ';' }; $newPath += '%APPDATA%\.sh4lu-z\bin'; [Environment]::SetEnvironmentVariable('Path', $newPath, 'User') }"
     set "PATH=!PATH!;%APPDATA%\.sh4lu-z\bin"
 
@@ -299,8 +306,6 @@ if %errorlevel% equ 0 (
     set BOTRESTART_PATH=!DESKTOP_PATH!\cipher-restart.bat
     echo @echo off > "!BOTRESTART_PATH!"
     echo cipher-restart >> "!BOTRESTART_PATH!"
-
-
 
     echo Setup complete! Bot is running in Docker.
     pause
